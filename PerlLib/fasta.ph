@@ -44,6 +44,7 @@ our \$FASTAPATH = /full/path/to/fasta
 
 
 our $FASTAPATH = "";
+our $FASTA_PROG_FOUND = ""; # fasta found on PATH, cached per process
 our $SEE;
 
 ####
@@ -67,9 +68,16 @@ sub perform_fasta_align {
 	
     my $result_file = "/tmp/$tmp_token.grasta_result";
     
-    my $prog = `which fasta`;chomp($prog);
-    if ($FASTAPATH) {
-		$prog = $FASTAPATH;
+    ## look the program up once per process, in perl rather than via a `which` subshell per
+    ## alignment (the subshell can fail on heavily loaded nodes; issue #285)
+    my $prog = $FASTAPATH;
+    unless ($prog) {
+        unless ($FASTA_PROG_FOUND) {
+            foreach my $dir (split(/:/, $ENV{PATH})) {
+                if ($dir && -f "$dir/fasta" && -x "$dir/fasta") { $FASTA_PROG_FOUND = "$dir/fasta"; last; }
+            }
+        }
+        $prog = $FASTA_PROG_FOUND;
     }
     die "Cannot find program fasta\n" unless $prog && -s $prog && -x $prog;
     

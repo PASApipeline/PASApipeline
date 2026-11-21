@@ -1,4 +1,14 @@
 ##########
+## devel (next release)
+- bugfix (#226, #315): CDS phases of gene models PASA did not modify were written with phases 1 and 2 swapped. GFF3 phases are now converted to PASA's internal convention when loaded, so unmodified models are written out as given. The sample annotation (sample_data/orig_annotations_sample.gff3) used the swapped convention and is corrected.
+- bugfix (#337, #329, #344): the MySQL schema can be created on MySQL 8 with utf8mb4 (prefix indexes on the varchar(3000) gene_id/model_id columns); TYPE=MyISAM -> ENGINE=MyISAM in PASA2_admin.schema (PasaWeb launch database).
+- bugfix (#293, #333, #339): minimap2 alignments are indexed with a CSI index (samtools index -c), so chromosomes over 512 Mb work.
+- bugfix (#325): clustering no longer fails when the stack size limit cannot be raised (ulimit -s unlimited is now optional).
+- bugfix (#285, #207, #264): the pasa and fasta programs are found on PATH once per process in perl instead of a `which` subshell per call, which could fail on heavily loaded nodes.
+- Docker (#340): image includes CGI.pm and GD::Graph for PasaWeb.
+
+
+##########
 ## PASA release v2.5.4 Nov 13, 2026
 - bugfix (#345): alignments of unknown spliced orientation (e.g. single-exon assemblies from non-strand-specific data) were always built on the plus strand; they are now built in both orientations, keeping the longer ORF. Thanks to JMusser499 for the report and reproducer (now PerlLib/CDNA/test_CDNA_alignment_unknown_orient.pl).
   Note: the strand is chosen by ORF length alone, so an unstranded single-exon assembly over an annotated gene can occasionally be built antisense to it; use strand-specific data with --transcribed_is_aligned_orient where possible.

@@ -27,6 +27,7 @@ use Carp;
 ## File scoped globals:
 my $DELIMETER = "$;,";
 our $FUZZLENGTH = 20;
+our $PASA_BIN = ""; # path of the pasa binary, found on PATH once per process
 
 
 =item new()
@@ -60,8 +61,14 @@ sub _init {
     $self->{assemblies} = []; #contains list of all singletons and assemblies.
     $self->{fuzzlength} = $FUZZLENGTH;  #default setting.
     
-    my $pasa_bin = `which pasa`;
-    $pasa_bin =~ s/\s//g;
+    ## look the binary up once per process, in perl rather than via a `which` subshell per
+    ## object (the subshell can fail on heavily loaded nodes; issue #285)
+    unless ($PASA_BIN) {
+        foreach my $dir (split(/:/, $ENV{PATH})) {
+            if ($dir && -f "$dir/pasa" && -x "$dir/pasa") { $PASA_BIN = "$dir/pasa"; last; }
+        }
+    }
+    my $pasa_bin = $PASA_BIN || "";
     
     unless (-x $pasa_bin) {
         confess "Error, pasa binary [$pasa_bin] isn't executable or couldn't be found.";
