@@ -220,7 +220,11 @@ sub index_GFF3_gene_objs {
                             unless ($phase == 0 || $phase == 1 || $phase == 2) {
                                 confess "Error, should have phase set for cds $gene_id $transcript_id $end5, but I do not know what $phase is. ";
                             }
-                            $cds->set_phase($phase);
+                            ## GFF3 phase = bases to skip to the next codon start; Gene_obj stores the
+                            ## bases of the codon already used upstream (as set_CDS_phases does), and
+                            ## to_GFF3_format() converts back. Convert here so unmodified models
+                            ## are written out with their input phases (issue #226).
+                            $cds->set_phase((3 - $phase) % 3);
                         }
                     }
                 }

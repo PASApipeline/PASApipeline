@@ -137,8 +137,8 @@ CREATE TABLE annotation_link (
   compare_id int(11) NOT NULL default '0',
   PRIMARY KEY  (annotation_link_id),
   KEY cdna_acc_idx (cdna_acc),
-  KEY gene_id_idx (gene_id),
-  KEY mod_idx (model_id),
+  KEY gene_id_idx (gene_id(255)),
+  KEY mod_idx (model_id(255)),
   KEY compare_idx (compare_id),
   KEY comp_id_acc_idx (compare_id,cdna_acc)
 ) ;
@@ -159,10 +159,10 @@ CREATE TABLE annotation_store (
   annotation_version int(10) unsigned NOT NULL default '0',
   PRIMARY KEY  (annot_id),
   KEY gene_index_coords (annotdb_asmbl_id,lend,rend),
-  KEY geneid_idx (gene_id),
-  KEY modelid_idx (model_id),
+  KEY geneid_idx (gene_id(255)),
+  KEY modelid_idx (model_id(255)),
   KEY annot_version_idx (annotation_version),
-  KEY gene_idx (annotation_version,gene_id)
+  KEY gene_idx (annotation_version,gene_id(255))
 ) ;
 
 --
@@ -184,7 +184,7 @@ CREATE TABLE annotation_updates (
   PRIMARY KEY  (update_id),
   KEY is_valid_idx (is_valid),
   KEY alt_splice_idx (alt_splice_flag),
-  KEY modelidx (model_id)
+  KEY modelidx (model_id(255))
 ) ;
 
 --

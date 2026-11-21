@@ -10,7 +10,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone  
     samtools libdb-dev wget curl git \
     build-essential gcc-multilib \
     pkg-config \
-    libgd-gd2-perl \
+    libgd-gd2-perl libcgi-pm-perl libgd-graph-perl \
     libgd-dev \
     gcc g++ make cpanminus \
     sqlite3 mysql-server mysql-client libdbd-mysql-perl libssl-dev \
