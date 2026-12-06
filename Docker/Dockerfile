@@ -73,8 +73,8 @@ RUN apt-get update && apt-get install -y lighttpd
 ## PASA installation
 WORKDIR $SRC
 
-## pasapipeline v2.5.4
-ENV PASA_CO d52691f38b5c8c1e74871c0fd424c6e08070e097
+## pasapipeline v2.5.5
+ENV PASA_CO 62adc7ff7aeb239d48a30bf663a55f009357eb74
 
 RUN git clone https://github.com/PASApipeline/PASApipeline.git && \
     cd PASApipeline && \
