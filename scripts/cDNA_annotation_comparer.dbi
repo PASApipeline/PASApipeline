@@ -162,7 +162,7 @@ my $user = &Pasa_conf::getParam("MYSQL_RW_USER");
 my $password = &Pasa_conf::getParam("MYSQL_RW_PASSWORD");
 
 my ($dbproc) = &DB_connect::connect_to_db($MYSQLserver,$MYSQLdb,$user,$password);
-
+my $status_link_lookup = status_link_lookup_sql($dbproc->get_dbh());
 
 my $fasta_retriever = new Fasta_retriever($genomic_seq_db);
 
@@ -3020,7 +3020,7 @@ sub set_status_to_delay_update {
     foreach my $cdna_acc (@$alignment_accessions_aref) {
         
         
-        my $query = "select status_link_id, annot_update_id, status_id, comment from status_link where compare_id = ? and cdna_acc = ?";
+        my $query = $status_link_lookup;
         my $result = &DB_connect::first_result_sql($dbproc, $query, $compare_id, $cdna_acc);
         my ($status_link_id, $update_id, $status_id, $comment) = @$result;
         die "ERROR, no status link entry for $cdna_acc, compare: $compare_id!\n" unless ($status_link_id);
@@ -3293,7 +3293,7 @@ sub set_status_to_split_gene { ## Should join this function with the status upda
             $gene_obj->{protein_seq} = $protein;
         }
         
-        my $query = "select status_link_id, annot_update_id, status_id, comment from status_link where compare_id = ? and cdna_acc = ?";
+        my $query = $status_link_lookup;
         my $result = &DB_connect::first_result_sql($dbproc, $query, $compare_id, $cdna_acc);
         my ($status_link_id, $update_id, $status_id, $comment) = @$result;
         die "ERROR, no status link entry for $cdna_acc, compare: $compare_id!\n" unless ($status_link_id);
@@ -3415,10 +3415,27 @@ sub classify_antisense_transcripts {
 
 
 ####
+sub status_link_lookup_sql {
+    my ($dbh) = @_;
+    my $query = "select status_link_id, annot_update_id, status_id, comment from status_link";
+    my $where = " where compare_id = ? and cdna_acc = ?";
+
+    # Without statistics, SQLite can choose the compare_id index and scan
+    # every status row for the current comparison on each accession lookup.
+    if ($dbh->{Driver}->{Name} eq 'SQLite' && $dbh->selectrow_array(q{
+        select 1 from sqlite_master
+        where type = 'index' and tbl_name = 'status_link' and name = 'status_link_acc_idx'
+    })) {
+        return $query . " indexed by status_link_acc_idx" . $where . " order by status_link_id limit 1";
+    }
+
+    return $query . $where;
+}
+
 sub set_status_to_antisense {
     my ($dbproc, $cdna_acc, $overlapping_genes_aref) = @_;
     
-    my $query = "select status_link_id, annot_update_id, status_id, comment from status_link where compare_id = ? and cdna_acc = ?";
+    my $query = $status_link_lookup;
     my $result = &DB_connect::first_result_sql($dbproc, $query, $compare_id, $cdna_acc);
     my ($status_link_id, $update_id, $status_id, $comment) = @$result;
     die "ERROR, no status link entry for $cdna_acc, compare: $compare_id!\n" unless ($status_link_id);
