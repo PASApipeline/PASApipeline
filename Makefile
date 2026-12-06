@@ -26,3 +26,6 @@ clean:
 ###################################################################
 
 
+.PHONY: rust-overlap
+rust-overlap:
+	sh rust-overlap/build.sh

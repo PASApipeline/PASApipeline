@@ -157,6 +157,11 @@ if ($opt_h) {die $usage;}
 
 my $genomic_seq_db = $opt_G or die $usage;
 my $MYSQLdb = $opt_M or die $usage;
+my $use_rust_overlap = ($ENV{PASA_RUST_OVERLAP} // '') eq '1';
+if ($use_rust_overlap) {
+    require PASA::RustOverlap;
+}
+
 my $MYSQLserver = &Pasa_conf::getParam("MYSQLSERVER");
 my $user = &Pasa_conf::getParam("MYSQL_RW_USER");
 my $password = &Pasa_conf::getParam("MYSQL_RW_PASSWORD");
@@ -1026,6 +1031,7 @@ sub get_potential_overlapping_annotations {
     if ($cluster_list = $models[$index]) {
         push (@subclusters, @$cluster_list);
     }
+    my $packed_segments;
     my @overlapping_TU_feats;
     foreach my $model_ref (@subclusters) {
         my $end5 = $model_ref->{end5}; #sorted in increased order already.
@@ -1037,7 +1043,10 @@ sub get_potential_overlapping_annotations {
         if ($end5 < $rend && $end3 > $lend ) { #coordinate overlap
             print "Overlap Detected. model($end5, $end3); lend,rend: ($lend, $rend)\n";
             
-            unless (&model_overlaps_exon_segment($dbproc, $model_ref, $segment_coords_aref)) { next; } ## must have some overlapping exon coordinate.
+            if ($use_rust_overlap && !defined($packed_segments)) {
+                $packed_segments = pack('q*', map { @$_ } @$segment_coords_aref);
+            }
+            unless (&model_overlaps_exon_segment($dbproc, $model_ref, $segment_coords_aref, $packed_segments)) { next; } ## must have some overlapping exon coordinate.
             
             my $num_nucs_in_common = &nucs_in_common($lend, $rend, $end5, $end3);
             my $annot_length = $end3 - $end5 + 1;
@@ -1812,7 +1821,7 @@ sub get_alignment_segment_coords_from_alignment {
 
 ####
 sub model_overlaps_exon_segment {
-    my ($dbproc, $model_struct, $segment_coords_aref) = @_;
+    my ($dbproc, $model_struct, $segment_coords_aref, $packed_segments) = @_;
 
     my $feat_name = $model_struct->{feat_name};
     
@@ -1825,6 +1834,10 @@ sub model_overlaps_exon_segment {
         
         foreach my $exon ($gene_obj->get_exons()) {
             
+            if (defined($packed_segments)) {
+                return 1 if PASA::RustOverlap::exon_overlaps($packed_segments, $exon->get_coords());
+                next;
+            }
             my ($exon_lend, $exon_rend) = sort {$a<=>$b} $exon->get_coords();
             
             foreach my $segment_coords (@$segment_coords_aref) {
