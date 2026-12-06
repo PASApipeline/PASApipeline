@@ -1,0 +1,38 @@
+Use of uninitialized value in int at /data/gpfs/home/wyim/pasa-release-phase-test/tests/../PerlLib/GFF3_utils.pm line 219.
+Use of uninitialized value in int at /data/gpfs/home/wyim/pasa-release-phase-test/tests/../PerlLib/GFF3_utils.pm line 219.
+
+ok 1 - all test models loaded
+not ok 2 - t1 retains input CDS phases
+#   Failed test 't1 retains input CDS phases'
+#   at /data/gpfs/home/wyim/pasa-release-phase-test/tests/gff3-phase-roundtrip.pl line 44.
+#     Structures begin differing at:
+#          $got->[1] = '1'
+#     $expected->[1] = '2'
+ok 3 - t1 emits calculated CDS phases
+not ok 4 - t2 retains input CDS phases
+#   Failed test 't2 retains input CDS phases'
+#   at /data/gpfs/home/wyim/pasa-release-phase-test/tests/gff3-phase-roundtrip.pl line 44.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '1'
+ok 5 - t2 emits calculated CDS phases
+ok 6 - t3 retains input CDS phases
+ok 7 - t3 emits calculated CDS phases
+not ok 8 - t4 retains input CDS phases
+#   Failed test 't4 retains input CDS phases'
+#   at /data/gpfs/home/wyim/pasa-release-phase-test/tests/gff3-phase-roundtrip.pl line 44.
+#     Structures begin differing at:
+#          $got->[1] = '1'
+#     $expected->[1] = '2'
+ok 9 - t4 emits calculated CDS phases
+not ok 10 - t5 retains input CDS phases
+#   Failed test 't5 retains input CDS phases'
+#   at /data/gpfs/home/wyim/pasa-release-phase-test/tests/gff3-phase-roundtrip.pl line 44.
+#     Structures begin differing at:
+#          $got->[0] = '2'
+#     $expected->[0] = '1'
+ok 11 - t5 emits calculated CDS phases
+ok 12 - t6 retains input CDS phases
+ok 13 - t6 emits calculated CDS phases
+1..13
+# Looks like you failed 4 tests of 13.

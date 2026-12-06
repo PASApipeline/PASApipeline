@@ -132,7 +132,7 @@ sub index_GFF3_gene_objs {
             $gene_coords{$asmbl_id}->{$gene_id}->{$transcript_id}->{$feat_type}->{$end5} = $end3;
             # print "$asmbl_id, $gene_id, $transcript_id, $feat_type, $end5, $end3\n";
             
-            if ($cds_phase =~ /^\d+$/) {
+            if ($feat_type eq 'CDS' && $cds_phase =~ /^\d+$/) {
                 $cds_phases{$gene_id}->{$transcript_id}->{$end5} = int($cds_phase);
             }
         }
@@ -216,6 +216,7 @@ sub index_GFF3_gene_objs {
                     foreach my $exon (@exons) {
                         if (my $cds = $exon->get_CDS_obj()) {
                             my ($end5, $end3) = $cds->get_coords();
+                            next unless exists $cds_phases_href->{$end5}; # missing GFF3 phase remains undefined
                             my $phase = int($cds_phases_href->{$end5});
                             unless ($phase == 0 || $phase == 1 || $phase == 2) {
                                 confess "Error, should have phase set for cds $gene_id $transcript_id $end5, but I do not know what $phase is. ";

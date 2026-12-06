@@ -272,3 +272,8 @@ http://pasa.sourceforge.net/#A_ComprehensiveTranscriptome
 	-including this CHANGELOG file in the PASA distro to include a record of the updates to the software and related processes.
 
 
+
+- 2026-12-05 PASA v2.5.4 release-branch backport. Correct CDS phase conversion when untouched
+  gene models are read and rewritten, preserve undefined phase markers, and add a regression test
+  for both strands. Also backport MySQL 8 schema indexes, large-coordinate CSI indexing, finite
+  stack handling, executable path caching, and PasaWeb Docker dependencies from devel.
