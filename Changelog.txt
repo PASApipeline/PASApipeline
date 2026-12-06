@@ -1,4 +1,8 @@
 ##########
+## devel (next release)
+
+
+##########
 ## PASA release v2.5.5 Dec 6, 2026
 - bugfix (#226, #315): CDS phases of gene models PASA did not modify were written with phases 1 and 2 swapped. GFF3 phases are now converted to PASA's internal convention when loaded, so unmodified models are written out as given. The sample annotation (sample_data/orig_annotations_sample.gff3) used the swapped convention and is corrected.
 - bugfix (#337, #329, #344): the MySQL schema can be created on MySQL 8 with utf8mb4 (prefix indexes on the varchar(3000) gene_id/model_id columns); TYPE=MyISAM -> ENGINE=MyISAM in PASA2_admin.schema (PasaWeb launch database).
