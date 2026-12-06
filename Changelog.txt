@@ -6,6 +6,7 @@
 - bugfix (#325): clustering no longer fails when the stack size limit cannot be raised (ulimit -s unlimited is now optional).
 - bugfix (#285, #207, #264): the pasa and fasta programs are found on PATH once per process in perl instead of a `which` subshell per call, which could fail on heavily loaded nodes.
 - Docker (#340): image includes CGI.pm and GD::Graph for PasaWeb.
+- bugfix (#226 follow-up, from PR #346 by Won C. Yim): when loading GFF3, phases are read from CDS rows only (a numeric phase on an exon row could replace the CDS phase at the same coordinate), and a CDS row with a missing phase ('.') stays undefined instead of becoming phase 0. New test: tests/gff3_phase_roundtrip.t.
 
 
 ##########
