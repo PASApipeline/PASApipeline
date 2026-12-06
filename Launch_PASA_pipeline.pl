@@ -17,7 +17,7 @@ use File::Basename;
 
 
 #my $VERSION = "__BLEEDING_EDGE__";
-my $VERSION = "2.5.4";
+my $VERSION = "2.5.5";
 
 $ENV{PATH} = "$FindBin::Bin/bin:$ENV{PATH}";
 
